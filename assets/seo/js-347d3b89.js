@@ -1352,11 +1352,12 @@ const PULSE_RANGES = [];
   /* ==========================================================================
      WORK INDEX — filters + search, with counts and an empty state.
      ========================================================================== */
-  const CATS = [['all', 'Все'], ['web', 'Сайты'], ['auto', 'Автоматизация'], ['marketing', 'Маркетинг']];
+  const CATS = [['all', 'Все'], ['projects', 'Проекты'], ['concepts', 'Концепты'], ['web', 'Сайты'], ['auto', 'Автоматизация'], ['marketing', 'Маркетинг']];
+  const matchesWorkCategory = (p, category) => category === 'all' || (category === 'projects' ? !p.concept : category === 'concepts' ? !!p.concept : p.cat === category);
   let fCat = 'all', fQ = '';
   function renderWork() {
     const q = fQ.trim().toLowerCase();
-    const list = PROJECTS.filter((p) => (fCat === 'all' || p.cat === fCat) && (!q || [p.name, p.sub, p.client, p.catLabel].join(' ').toLowerCase().includes(q)));
+    const list = PROJECTS.filter((p) => matchesWorkCategory(p, fCat) && (!q || [p.name, p.sub, p.client, p.catLabel].join(' ').toLowerCase().includes(q)));
     const grid = $('[data-work-all]');
     grid.innerHTML = list.map(workCard).join('');
     $$('.rv', grid).forEach((c, i) => { c.classList.add('in'); c.style.animation = reduced() ? '' : `pageIn 520ms ${i * 60}ms var(--ease-out) both`; });
@@ -1365,7 +1366,7 @@ const PULSE_RANGES = [];
     $('[data-result-count]').textContent = `Показано ${list.length} из ${PROJECTS.length}`;
     $('[data-search-clear]').hidden = !fQ;
   }
-  $('[data-filters]').innerHTML = CATS.map(([v, l]) => `<button class="filter" type="button" data-cat="${v}" aria-pressed="${v === 'all'}">${l}<sup>${v === 'all' ? PROJECTS.length : PROJECTS.filter((p) => p.cat === v).length}</sup></button>`).join('');
+  $('[data-filters]').innerHTML = CATS.map(([v, l]) => `<button class="filter" type="button" data-cat="${v}" aria-pressed="${v === 'all'}">${l}<sup>${PROJECTS.filter((p) => matchesWorkCategory(p, v)).length}</sup></button>`).join('');
   $('[data-filters]').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; fCat = b.dataset.cat; $$('[data-cat]', e.currentTarget).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); renderWork(); });
   const search = $('[data-work-search]');
   search.addEventListener('input', () => { fQ = search.value; renderWork(); });
